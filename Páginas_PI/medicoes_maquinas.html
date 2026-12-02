@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medições das Máquinas</title>
+  <link rel="icon" type="image/png" href="../src/imagens/Logo.png">
+  <link rel="stylesheet" href="../estilos.css/styles.css">
+  <link rel="stylesheet" href="../estilos.css/header.css">
+  <link rel="stylesheet" href="../estilos.css/medicoes_maquinas.css">
+</head>
+<body>
+  <div id="cabecalho"></div>
+
+<script>
+  fetch("cabecalho.html")
+    .then(response => response.text())
+    .then(html => {
+        document.getElementById("cabecalho").innerHTML = html;
+    })
+    .catch(error => console.error("Erro ao carregar cabeçalho:", error));
+</script>
+
+  <main class="main-container">
+    <section class="measurements-page" aria-labelledby="page-title">
+      <div class="page-heading">
+        <div>
+          <span class="page-eyebrow">Acompanhamento em tempo real</span>
+          <h2 id="page-title">Medições das máquinas</h2>
+          <p>Consumo das máquinas</p>
+        </div>
+        <div class="date-badge">
+          <span aria-hidden="true">◷</span> Últimas medições registradas
+      </div>
+
+      <section class="machine-panel" aria-label="Máquina selecionada">
+        <div class="selector-heading">
+          <div>
+            <span class="panel-label">Equipamento monitorado</span>
+            <h3 id="machine-name" aria-live="polite">Carregando máquinas...</h3>
+          </div>
+          <div class="machine-meta">
+            <span class="meta-chip" id="machine-code">Código —</span>
+            <span class="meta-chip" id="machine-sector">Setor —</span>
+            <span class="meta-chip" id="machine-power">Potência —</span>
+          </div>
+        </div>
+
+        <div class="machine-selector" aria-label="Seleção de máquina">
+          <button class="machine-arrow" id="previous-machine" type="button" aria-label="Ver máquina anterior">&#8592;</button>
+          <div class="machine-list" id="machine-list" role="tablist" aria-label="Máquinas disponíveis"></div>
+          <button class="machine-arrow" id="next-machine" type="button" aria-label="Ver próxima máquina">&#8594;</button>
+        </div>
+      </section>
+
+      <div class="status-banner" id="machine-status" role="status" aria-live="polite" aria-busy="false"></div>
+
+      <section class="metrics-section" aria-labelledby="metrics-title">
+        <div class="section-heading">
+          <div>
+            <span class="panel-label">Resumo operacional</span>
+            <h3 id="metrics-title">Indicadores da última medição</h3>
+          </div>
+          <span class="updated-label">Atualização baseada na última leitura</span>
+        </div>
+
+        <div class="metrics" aria-live="polite">
+          <article class="metric metric-consumption">
+            <span class="metric-icon" aria-hidden="true">↗</span>
+            <span class="metric-label">Consumo diário</span>
+            <strong id="daily-consumption">—</strong>
+            <span class="metric-caption">Energia consumida no dia</span>
+          </article>
+          <article class="metric metric-efficiency">
+            <span class="metric-icon" aria-hidden="true">◉</span>
+            <span class="metric-label">Eficiência média</span>
+            <strong id="efficiency">—</strong>
+            <span class="metric-caption">Média das leituras integradas</span>
+          </article>
+          <article class="metric metric-active-time">
+            <span class="metric-icon" aria-hidden="true">◷</span>
+            <span class="metric-label">Tempo ativo</span>
+            <strong id="active-time">—</strong>
+            <span class="metric-caption">Horas de operação registradas</span>
+          </article>
+        </div>
+      </section>
+
+      <div class="page-footer-actions">
+
+<section class="history-section">
+
+  <div class="section-heading">
+      <div>
+          <span class="panel-label">Acompanhamento histórico</span>
+          <h3>Histórico de medições</h3>
+      </div>
+  </div>
+
+  <div class="history-table-container">
+
+      <table class="history-table">
+
+          <thead>
+              <tr>
+                  <th>Data</th>
+                  <th>Valor medido</th>
+                  <th>Cálculo</th>
+                  <th>Potência</th>
+                  <th>Horas</th>
+                  <th>Consumo</th>
+                  <th>Eficiência</th>
+              </tr>
+          </thead>
+
+          <tbody id="measurements-history">
+              <tr>
+                  <td colspan="7">Carregando medições...</td>
+              </tr>
+          </tbody>
+
+      </table>
+
+  </div>
+
+</section>
+        <a class="back-link" href="otimizacoes.html"><span aria-hidden="true">←</span> Voltar para otimizações</a>
+        <a class="register-link" href="cadastrar_maquinas.html">Gerenciar máquinas <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <h3>Sistema Inteligente de Eficiência Energética Com Previsão e Recomendação Automática</h3>
+    <p>&copy; 2026 Equipe Worf. Todos os direitos reservados.</p>
+  </footer>
+
+  <script>
+    let machines = [];
+    const machinesApiUrl = window.ECMONITOR_MACHINES_API_URL || '../backend/maquinas.php';
+    const measurementsApiUrl = '../backend/medicoes.php';
+
+    let selectedMachine = 0;
+    let readingRequestId = 0;
+    const machineList = document.getElementById('machine-list');
+
+    function renderMachineOptions() {
+      machineList.replaceChildren();
+      machines.forEach((machine, index) => {
+        const option = document.createElement('button');
+        option.className = 'machine-option';
+        option.type = 'button';
+        option.setAttribute('role', 'tab');
+        option.setAttribute('aria-selected', index === 0);
+        option.dataset.machine = index;
+        option.textContent = machine.name;
+        machineList.appendChild(option);
+      });
+    }
+
+    async function showMachine(index) {
+      selectedMachine = (index + machines.length) % machines.length;
+      const requestId = ++readingRequestId;
+      const machine = machines[selectedMachine];
+
+      document.getElementById('machine-name').textContent = machine.name || 'Máquina sem nome';
+      document.getElementById('machine-code').textContent = machine.machineCode ? `Código ${machine.machineCode}` : 'Código não informado';
+      document.getElementById('machine-sector').textContent = machine.sector || 'Setor não informado';
+      document.getElementById('machine-power').textContent = machine.nominalPowerKw == null ? 'Potência não informada' : `${Number(machine.nominalPowerKw).toLocaleString('pt-BR')} kW`;
+      const status = document.getElementById('machine-status');
+      const consumption = document.getElementById('daily-consumption');
+      const efficiency = document.getElementById('efficiency');
+      const activeTime = document.getElementById('active-time');
+      status.textContent = 'Buscando leitura integrada...';
+      consumption.textContent = '—';
+      efficiency.textContent = '—';
+      activeTime.textContent = '—';
+      status.className = 'status-banner status-loading';
+      status.setAttribute('aria-busy', 'true');
+
+      machineList.querySelectorAll('.machine-option').forEach((option) => {
+        const isActive = Number(option.dataset.machine) === selectedMachine;
+        option.classList.toggle('active', isActive);
+        option.setAttribute('aria-selected', isActive);
+      });
+
+      if (!machine.machineCode) {
+        status.textContent = 'Esta máquina não possui código para localizar a integração.';
+        status.className = 'status-banner status-warning';
+        status.setAttribute('aria-busy', 'false');
+        return;
+      }
+
+      try {
+        const response = await fetch(
+    `${measurementsApiUrl}?machineId=${encodeURIComponent(machine.id)}`);
+        const reading = await response.json();
+        renderMeasurementHistory(reading.measurements || []);
+        if (requestId !== readingRequestId) return;
+        if (!response.ok) throw new Error(reading.error || 'Não foi possível consultar a máquina.');
+
+        consumption.textContent = `${Number(reading.consumptionKwh).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} kWh`;
+        efficiency.textContent = reading.efficiencyPercent == null
+          ? 'Sem dados'
+          : `${Number(reading.efficiencyPercent).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
+        activeTime.textContent = reading.activeHours == null || reading.readingsCount === 0
+          ? 'Sem dados'
+          : `${Number(reading.activeHours).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} h`;
+        status.textContent = reading.readingsCount === 0
+          ? 'Ainda não há leituras integradas para hoje.'
+          : `Atualizado em ${new Date(reading.latestMeasurementAt).toLocaleString('pt-BR')}`;
+        status.className = reading.readingsCount === 0 ? 'status-banner status-warning' : 'status-banner status-success';
+      } catch (error) {
+        status.textContent = error.message === 'Failed to fetch'
+          ? 'API indisponível. Verifique se o serviço de integração está iniciado.'
+          : error.message;
+        status.className = 'status-banner status-error';
+      } finally {
+        if (requestId === readingRequestId) status.setAttribute('aria-busy', 'false');
+      }
+    }
+
+    document.getElementById('previous-machine').addEventListener('click', () => showMachine(selectedMachine - 1));
+    document.getElementById('next-machine').addEventListener('click', () => showMachine(selectedMachine + 1));
+    machineList.addEventListener('click', (event) => {
+      const option = event.target.closest('.machine-option');
+      if (option) showMachine(Number(option.dataset.machine));
+    });
+
+    async function loadMachines() {
+      try {
+        const response = await fetch(machinesApiUrl, { headers: { Accept: 'application/json' } });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Não foi possível carregar as máquinas.');
+        machines = Array.isArray(result.machines) ? result.machines : [];
+        renderMachineOptions();
+        if (machines.length) {
+          showMachine(0);
+          return;
+        }
+
+        document.getElementById('machine-name').textContent = 'Nenhuma máquina cadastrada';
+        document.getElementById('machine-status').textContent = 'Cadastre uma máquina para visualizar suas medições.';
+        document.getElementById('machine-status').className = 'status-banner status-warning';
+        document.getElementById('previous-machine').disabled = true;
+        document.getElementById('next-machine').disabled = true;
+        document.getElementById('machine-code').textContent = 'Código —';
+        document.getElementById('machine-sector').textContent = 'Setor —';
+        document.getElementById('machine-power').textContent = 'Potência —';
+      } catch (error) {
+        document.getElementById('machine-name').textContent = 'Não foi possível carregar as máquinas';
+        document.getElementById('machine-status').textContent = error.message === 'Failed to fetch'
+          ? 'Verifique o servidor PHP e a conexão com MariaDB.'
+          : error.message;
+        document.getElementById('machine-status').className = 'status-banner status-error';
+        document.getElementById('previous-machine').disabled = true;
+        document.getElementById('next-machine').disabled = true;
+      }
+    }
+
+    loadMachines();
+
+
+function renderMeasurementHistory(measurements) {
+
+const tbody = document.getElementById('measurements-history');
+
+tbody.replaceChildren();
+
+if (!measurements.length) {
+
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+
+    cell.colSpan = 7;
+    cell.textContent = 'Nenhuma medição encontrada para esta máquina.';
+
+    row.appendChild(cell);
+    tbody.appendChild(row);
+
+    return;
+}
+
+function formatNumber(value) {
+    return Number(value).toLocaleString('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function formatDate(value) {
+    const datePart = String(value).substring(0, 10);
+    const [year, month, day] = datePart.split('-');
+
+    return `${day}/${month}/${year}`;
+}
+
+measurements.forEach(measurement => {
+
+    const row = document.createElement('tr');
+
+    const values = [
+        formatDate(measurement.measurementDate),
+        formatNumber(measurement.measurementValue),
+        formatNumber(measurement.calculation),
+        `${formatNumber(measurement.power)} kW`,
+        `${formatNumber(measurement.operatingHours)} h`,
+        `${formatNumber(measurement.consumption)} kWh`,
+        `${formatNumber(measurement.efficiency)}%`
+    ];
+
+    values.forEach(value => {
+
+        const cell = document.createElement('td');
+
+        cell.textContent = value;
+
+        row.appendChild(cell);
+
+    });
+
+    tbody.appendChild(row);
+
+});
+}
+
+  </script>
+</body>
+</html>

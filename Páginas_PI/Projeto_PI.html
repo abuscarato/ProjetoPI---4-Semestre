@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sistema de Monitoramento</title>
+
+    <link rel="icon" type="image/png" href="../src/imagens/Logo.png">
+    <link rel="stylesheet" href="../estilos.css/styles.css">
+    <link rel="stylesheet" href="../estilos.css/header.css">
+    <link rel="stylesheet" href="../estilos.css/login.css">
+</head>
+<body class="login-page">
+
+  <!-- CABEÇALHO PRINCIPAL DA APLICAÇÃO -->
+  
+  <div id="cabecalho"></div>
+
+<script>
+  fetch("cabecalho.html")
+    .then(response => response.text())
+    .then(html => {
+        document.getElementById("cabecalho").innerHTML = html;
+    })
+    .catch(error => console.error("Erro ao carregar cabeçalho:", error));
+</script>
+
+  <!-- CONTEÚDO PRINCIPAL DA PÁGINA -->
+  <main class="main-container">
+    <div class="login-layout">
+      <section class="login-intro" aria-label="Sobre a plataforma">
+        <span class="intro-pill"><span aria-hidden="true"></span> Sistema de Monitoramento</span>
+        <div class="intro-copy">
+          <p class="intro-kicker">Mais eficiência para sua operação</p>
+          <h2>Gerencie, Analise e Otimize</h2>
+          <p class="intro-description">Monitore automaticamente o consumo energético e o desempenho dos equipamentos por meio de medições contínuas, análises detalhadas e relatórios que proporcionam maior controle e transparência na gestão de energia</p>
+        </div>
+        <div class="intro-highlights" aria-label="Recursos da plataforma">
+          <div><span class="highlight-icon" aria-hidden="true">⌁</span><span>Medições automáticas</span></div>
+          <div><span class="highlight-icon" aria-hidden="true">✳</span><span>Análises operacionais</span></div>
+          <div><span class="highlight-icon" aria-hidden="true">▤</span><span>Visualizar relatório por período</span></div>
+        </div>
+        <div class="intro-decoration" aria-hidden="true"><span>ϟ</span></div>
+      </section>
+
+      <section class="login-section" aria-labelledby="login-title">
+        <article class="login-card">
+          <header class="card-header">
+            <span class="card-mark" aria-hidden="true">ϟ</span>
+            <p class="card-eyebrow">Acesso à plataforma</p>
+            <h2 id="login-title">Boas-vindas</h2>
+            <p>Entre com seus dados para continuar.</p>
+          </header>
+
+          
+        <form class="login-form"
+        id="loginForm"
+        action="../backend/login.php"
+        method="POST">
+
+        <div class="input-group">
+          <label for="email">E-mail</label>
+          <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="seu.nome@empresa.com"
+              required
+              autocomplete="email">
+        </div>
+
+        <div class="input-group">
+          <label for="password">Senha</label>
+          <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Digite sua senha"
+              required
+              autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn-submit">
+          Entrar no sistema <span aria-hidden="true">→</span>
+        </button>
+
+        </form>
+
+
+          <footer class="card-footer">
+            <a
+              href="recuperar_senha.html"
+              class="link-blank"
+              id="forgotPasswordLink"
+              >
+              Esqueceu sua senha?
+            </a>
+            <p>Primeiro acesso? <a href="cadastro.html" class="create-account-link">Criar conta</a></p>
+          </footer>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <!-- RODAPÉ DA PÁGINA -->
+  <footer class="app-footer">
+    <h3>Sistema Inteligente de Eficiência Energética Com
+Previsão e Recomendação Automática </h3>
+    <p>&copy; 2026 Equipe Worf. Todos os direitos reservados.</p>
+  </footer>
+
+  <script>
+    
+document.getElementById('forgotPasswordLink').addEventListener('click', function (event) {
+
+event.preventDefault();
+
+const emailInput = document.getElementById('email');
+const email = emailInput.value.trim();
+
+const baseUrl = 'recuperar_senha.html';
+
+const url = email
+    ? `${baseUrl}?email=${encodeURIComponent(email)}`
+    : baseUrl;
+
+window.open(url, '_blank', 'noopener,noreferrer');
+
+});
+
+  </script>
+
+</body>
+</html>

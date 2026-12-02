@@ -1,0 +1,178 @@
+
+/* =========================================
+   CABEÇALHO PRINCIPAL
+========================================= */
+
+.main-header {
+  width: 100%;
+  min-height: 76px;
+  padding: 12px 5%;
+  background-color: #ffffff !important;
+  border-bottom: 1px solid #d1fae5;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+  position: relative;
+  z-index: 100;
+}
+
+.main-header .header-container {
+  width: 100%;
+  max-width: 1250px;
+  min-height: 50px;
+  margin: 0 auto;
+
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+/* NOME DO SISTEMA */
+
+.main-header .logo {
+  color: #047857 !important;
+  font-size: 1.35rem;
+  font-weight: 800;
+  text-decoration: none !important;
+  transition: color 0.2s ease;
+}
+
+.main-header .logo:hover {
+  color: #059669 !important;
+}
+
+/* MENU */
+
+.main-header .header-nav {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px;
+}
+
+.main-header .header-nav a {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+
+  color: #047857 !important;
+  background-color: #ecfdf5 !important;
+  border: 1px solid #a7f3d0;
+
+  padding: 10px 20px;
+  border-radius: 9px;
+
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none !important;
+
+  transition: all 0.2s ease;
+}
+
+.main-header .header-nav a:hover {
+  color: #ffffff !important;
+  background-color: #059669 !important;
+  border-color: #059669;
+  transform: translateY(-2px);
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+  .main-header .header-container {
+      flex-direction: column !important;
+      gap: 15px;
+  }
+
+  .main-header .header-nav {
+      width: 100%;
+      justify-content: center;
+  }
+}
+
+
+/* =========================================
+   CABEÇALHO PRINCIPAL
+========================================= */
+
+.main-header {
+  width: 100%;
+  min-height: 76px;
+  padding: 12px 5%;
+  background-color: #ffffff !important;
+  border-bottom: 1px solid #d1fae5;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+  position: relative;
+  z-index: 100;
+}
+
+.main-header .header-container {
+  width: 100%;
+  max-width: 1250px;
+  min-height: 50px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* NOME DO SISTEMA */
+
+.main-header .logo {
+  color: #047857 !important;
+  font-size: 1.35rem;
+  font-weight: 800;
+  text-decoration: none !important;
+  transition: color 0.2s ease;
+}
+
+.main-header .logo:hover {
+  color: #059669 !important;
+}
+
+/* MENU */
+
+.main-header .header-nav {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.main-header .header-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #047857 !important;
+  background-color: #ecfdf5 !important;
+  border: 1px solid #a7f3d0;
+  padding: 10px 20px;
+  border-radius: 9px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none !important;
+  transition: all 0.2s ease;
+}
+
+.main-header .header-nav a:hover,
+.main-header .header-nav a.active {
+  color: #ffffff !important;
+  background-color: #059669 !important;
+  border-color: #059669;
+  transform: translateY(-2px);
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+  .main-header .header-container {
+      flex-direction: column;
+      gap: 15px;
+  }
+
+  .main-header .header-nav {
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+  }
+}

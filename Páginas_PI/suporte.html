@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Suporte | Sistema de Monitoramento</title>
+
+    <link rel="icon" type="image/png" href="../src/imagens/Logo.png">
+    <link rel="stylesheet" href="../estilos.css/styles.css">
+    <link rel="stylesheet" href="../estilos.css/header.css">
+    <link rel="stylesheet" href="../estilos.css/suporte.css">
+</head>
+
+<body class="support-page">
+
+    <!-- CABEÇALHO -->
+    <div id="cabecalho"></div>
+
+    <script>
+        fetch("cabecalho.html")
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById("cabecalho").innerHTML = html;
+            })
+            .catch(error => console.error("Erro ao carregar cabeçalho:", error));
+    </script>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-container">
+
+        <section class="support-container" aria-labelledby="support-title">
+
+            <header class="support-hero">
+
+                <span class="support-tag">CENTRAL DE ATENDIMENTO</span>
+
+                <h1 id="support-title">Como podemos ajudar?</h1>
+
+                <p>
+                    Encontre orientações sobre o Sistema de Monitoramento,
+                    esclareça dúvidas e consulte informações para utilizar
+                    corretamente as funcionalidades da plataforma.
+                </p>
+
+            </header>
+
+            <!-- ÁREAS DE SUPORTE -->
+            <section class="support-section" aria-labelledby="support-areas-title">
+
+                <h2 id="support-areas-title">Como podemos ajudar você?</h2>
+
+                <div class="support-cards">
+
+                    <article class="support-card">
+                        <h3>Monitoramento</h3>
+
+                        <p>
+                            Orientações sobre o acompanhamento do consumo
+                            de energia elétrica das máquinas.
+                        </p>
+                    </article>
+
+                    <article class="support-card">
+                        <h3>Relatórios</h3>
+
+                        <p>
+                            Ajuda para consultar indicadores, analisar
+                            resultados e visualizar relatórios.
+                        </p>
+                    </article>
+
+                    <article class="support-card">
+                        <h3>Cadastro de máquinas</h3>
+
+                        <p>
+                            Informações sobre cadastro, identificação
+                            e gerenciamento dos equipamentos.
+                        </p>
+                    </article>
+
+                </div>
+
+            </section>
+
+            <!-- DÚVIDAS FREQUENTES -->
+            <section class="support-section" aria-labelledby="faq-title">
+
+                <h2 id="faq-title">Dúvidas frequentes</h2>
+
+                <div class="faq-item">
+                    <h3>Como cadastrar uma máquina?</h3>
+
+                    <p>
+                        Acesse a área de gerenciamento de máquinas e
+                        utilize a opção de cadastro para inserir as
+                        informações do equipamento.
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>Como consultar o consumo de energia?</h3>
+
+                    <p>
+                        Acesse a área de monitoramento para visualizar
+                        os dados de consumo registrados no sistema.
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>Como visualizar os relatórios?</h3>
+
+                    <p>
+                        Acesse a área de relatórios e selecione o período
+                        desejado para consultar os indicadores disponíveis.
+                    </p>
+                </div>
+
+            </section>
+
+            <!-- RETORNO -->
+            <a href="Projeto_PI.html" class="back-button">
+                Voltar ao sistema
+            </a>
+
+        </section>
+
+    </main>
+
+    <footer class="app-footer">
+        <h3>
+            Sistema Inteligente de Eficiência Energética Com
+            Previsão e Recomendação Automática
+        </h3>
+        <p>&copy; 2026 Equipe Worf. Todos os direitos reservados.</p>
+    </footer>
+
+</body>
+</html>

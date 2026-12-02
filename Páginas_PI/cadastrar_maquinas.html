@@ -1,0 +1,621 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastrar máquina | Sistema de Monitoramento</title>
+  <link rel="icon" type="image/png" href="../src/imagens/Logo.png">
+  <link rel="stylesheet" href="../estilos.css/styles.css">
+  <link rel="stylesheet" href="../estilos.css/header.css">
+  <link rel="stylesheet" href="../estilos.css/cadastrar_maquinas.css">
+
+</head>
+<body>
+  <div id="cabecalho"></div>
+
+<script>
+  fetch("cabecalho.html")
+    .then(response => response.text())
+    .then(html => {
+        document.getElementById("cabecalho").innerHTML = html;
+    })
+    .catch(error => console.error("Erro ao carregar cabeçalho:", error));
+  </script>
+
+  <main class="main-container">
+    <div class="machine-page">
+      <section class="machine-registration" aria-labelledby="page-title">
+        <div class="content-heading">
+          <div class="content-kicker">Gestão de equipamentos</div>
+          <h2 id="page-title">Cadastro de máquinas</h2>
+          <p>Cadastre seus equipamentos para acompanhar as informações em tempo real.</p>
+        </div>
+
+        <form class="machine-form" id="machine-form">
+          <div class="form-section-title">
+            <span class="section-icon" aria-hidden="true">＋</span>
+            <div>
+              <h3 id="form-title">Novo equipamento</h3>
+              <p id="form-description">Informe os campos armazenados para a máquina.</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="machine-name">Nome da máquina</label>
+              <input id="machine-name" name="machine-name" type="text" placeholder="Ex.: Compressor 01" maxlength="100" required>
+            </div>
+
+            <div class="input-group">
+              <label for="machine-code">Código do equipamento</label>
+              <input id="machine-code" name="machine-code" type="text" placeholder="Ex.: CMP-001" maxlength="30" required>
+            </div>
+
+            <div class="input-group">
+              <label for="machine-sector">Setor</label>
+              <input id="machine-sector" name="machine-sector" type="text" placeholder="Ex.: Produção" maxlength="100" required>
+            </div>
+
+            <div class="input-group">
+              <label for="machine-power">Potência nominal <span>(kW)</span></label>
+              <input id="machine-power" name="machine-power" type="number" min="1" max="2147483647" step="1" placeholder="Ex.: 15" required>
+            </div>
+
+            <div class="input-group">
+              <label for="machine-estimated-consumption">Consumo estimado <span>(kWh)</span></label>
+              <input id="machine-estimated-consumption" name="machine-estimated-consumption" type="number" min="0" step="0.01" placeholder="Ex.: 450.50" required>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn-submit" id="submit-machine" type="submit">Cadastrar máquina <span aria-hidden="true">→</span></button>
+            <button class="btn-cancel" id="cancel-edit" type="button" hidden>Cancelar edição</button>
+            <a class="back-link" href="otimizacoes.html">Voltar para otimizações</a>
+          </div>
+          
+          
+
+        </form>
+      </section>
+
+      <section class="registered-machines" aria-labelledby="registered-title">
+        <div class="list-heading">
+          <div>
+            <div class="content-kicker">Seu parque de equipamentos</div>
+            <h2 id="registered-title">Máquinas cadastradas</h2>
+          </div>
+          <span class="machine-count" id="machine-count" aria-live="polite">0 máquinas</span>
+        </div>
+
+        <label class="machine-search" for="machine-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="machine-search" type="search" placeholder="Buscar por nome, código ou setor..." autocomplete="off">
+        </label>
+
+        <div class="migration-actions">
+          <p id="migration-note">Cadastros antigos salvos apenas neste navegador podem ser importados para o banco.</p>
+          <button type="button" id="import-local-machines" hidden>Importar cadastros deste navegador</button>
+        </div>
+
+        <div class="machine-list" id="machine-list" aria-live="polite"></div>
+        <a class="empty-action" id="empty-action" href="#machine-name">Cadastre a primeira máquina <span aria-hidden="true">↑</span></a>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <h3>Sistema Inteligente de Eficiência Energética Com Previsão e Recomendação Automática</h3>
+    <p>&copy; 2026 Equipe Worf. Todos os direitos reservados.</p>
+  </footer>
+
+  <script>
+    const MACHINES_API_URL = window.ECMONITOR_MACHINES_API_URL || '../backend/maquinas.php';
+
+    const machineForm = document.getElementById('machine-form');
+    const formFeedback = document.getElementById('form-feedback');
+    const machineList = document.getElementById('machine-list');
+    const machineSearch = document.getElementById('machine-search');
+    const machineCount = document.getElementById('machine-count');
+    const emptyAction = document.getElementById('empty-action');
+    const importButton = document.getElementById('import-local-machines');
+    const formTitle = document.getElementById('form-title');
+    const formDescription = document.getElementById('form-description');
+    const submitButton = document.getElementById('submit-machine');
+    const cancelEditButton = document.getElementById('cancel-edit');
+
+    let machines = [];
+    let editingMachineId = null;
+    let backendConnected = false;
+
+    function getLegacyMachines() {
+      try {
+        const storedMachines = JSON.parse(localStorage.getItem('sistema-maquinas') || '[]');
+        return Array.isArray(storedMachines) ? storedMachines : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async function requestMachines(method = 'GET', payload = null) {
+      const options = {
+        method,
+        headers: {
+          Accept: 'application/json'
+        }
+      };
+
+      if (payload) {
+        options.headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(payload);
+      }
+
+      const response = await fetch(MACHINES_API_URL, options);
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        const error = new Error(result.error || 'Não foi possível concluir a operação.');
+        error.status = response.status;
+        throw error;
+      }
+
+      return result;
+    }
+
+    function formatNumber(value, maximumFractionDigits = 2) {
+      const number = Number(value);
+
+      return Number.isFinite(number)
+        ? number.toLocaleString('pt-BR', { maximumFractionDigits })
+        : 'Não informada';
+    }
+
+    function formatDate(value) {
+      if (!value) return '—';
+
+      const date = new Date(value);
+
+      return Number.isNaN(date.getTime())
+        ? '—'
+        : date.toLocaleString('pt-BR');
+    }
+
+    function showFeedback(message, isError = false) {
+      formFeedback.textContent = message;
+      formFeedback.classList.toggle('is-error', isError);
+    }
+
+    function updateImportAction() {
+      const existingCodes = new Set(
+        machines.map((machine) =>
+          String(machine.machineCode || '').toLocaleLowerCase('pt-BR')
+        )
+      );
+
+      const legacyMachines = getLegacyMachines();
+
+      const pendingImports = legacyMachines.filter((machine) =>
+        machine.code &&
+        !existingCodes.has(String(machine.code).toLocaleLowerCase('pt-BR'))
+      );
+
+      importButton.hidden = !backendConnected || pendingImports.length === 0;
+
+      document.getElementById('migration-note').textContent = pendingImports.length
+        ? `${pendingImports.length} cadastro(s) antigo(s) deste navegador ainda não estão no banco. A importação não leva medições simuladas.`
+        : '';
+    }
+
+    function renderMachines() {
+      const query = machineSearch.value.trim().toLocaleLowerCase('pt-BR');
+
+      const filteredMachines = machines.filter((machine) =>
+        [
+          machine.name,
+          machine.machineCode,
+          machine.sector,
+          machine.estimatedConsumptionKwh
+        ].some((value) =>
+          String(value || '').toLocaleLowerCase('pt-BR').includes(query)
+        )
+      );
+
+      machineCount.textContent = `${machines.length} ${machines.length === 1 ? 'máquina cadastrada' : 'máquinas cadastradas'}`;
+
+      machineList.replaceChildren();
+
+      emptyAction.hidden = machines.length > 0 || query.length > 0;
+
+      updateImportAction();
+
+      if (!filteredMachines.length) {
+        const emptyState = document.createElement('div');
+        emptyState.className = 'empty-state';
+
+        const title = document.createElement('h3');
+        const description = document.createElement('p');
+
+        title.textContent = query
+          ? 'Nenhum resultado encontrado'
+          : 'Nenhuma máquina no banco';
+
+        description.textContent = query
+          ? 'Tente buscar por outro nome, código ou setor.'
+          : 'Cadastre uma máquina acima ou importe os cadastros antigos deste navegador.';
+
+        emptyState.append(title, description);
+        machineList.appendChild(emptyState);
+
+        return;
+      }
+
+      filteredMachines.forEach((machine) => {
+        const card = document.createElement('article');
+        card.className = 'machine-card';
+
+        const cardTop = document.createElement('div');
+        cardTop.className = 'machine-card-top';
+
+        const machineIdentity = document.createElement('div');
+        machineIdentity.className = 'machine-identity';
+
+        const machineIcon = document.createElement('span');
+        machineIcon.className = 'machine-icon';
+        machineIcon.setAttribute('aria-hidden', 'true');
+        machineIcon.textContent = '⚙';
+
+        const nameBlock = document.createElement('div');
+
+        const name = document.createElement('h3');
+        name.textContent = machine.name || 'Máquina sem nome';
+
+        const code = document.createElement('span');
+        code.className = 'machine-code';
+        code.textContent = `CÓDIGO · ${machine.machineCode}`;
+
+        nameBlock.append(name, code);
+        machineIdentity.append(machineIcon, nameBlock);
+
+        const actions = document.createElement('div');
+        actions.className = 'machine-actions';
+
+        const editButton = document.createElement('button');
+        editButton.className = 'machine-action edit-machine';
+        editButton.type = 'button';
+        editButton.dataset.action = 'edit';
+        editButton.dataset.id = machine.id;
+        editButton.textContent = 'Editar';
+        editButton.setAttribute('aria-label', `Editar ${machine.name}`);
+
+        const deleteButton = document.createElement('button');
+        deleteButton.className = 'machine-action delete-machine';
+        deleteButton.type = 'button';
+        deleteButton.dataset.action = 'delete';
+        deleteButton.dataset.id = machine.id;
+        deleteButton.textContent = 'Excluir';
+        deleteButton.setAttribute('aria-label', `Excluir ${machine.name}`);
+
+        actions.append(editButton, deleteButton);
+        cardTop.append(machineIdentity, actions);
+
+        const details = document.createElement('dl');
+        details.className = 'machine-details';
+
+        [
+          ['Identificador', `#${machine.id}`],
+          ['Setor', machine.sector || 'Não informado'],
+          [
+            'Potência nominal',
+            machine.nominalPowerKw == null
+              ? 'Não informada'
+              : `${formatNumber(machine.nominalPowerKw)} kW`
+          ],
+          [
+            'Consumo estimado',
+            machine.estimatedConsumptionKwh == null
+              ? 'Não informado'
+              : `${formatNumber(machine.estimatedConsumptionKwh)} kWh`
+          ]
+        ].forEach(([label, value]) => {
+          const item = document.createElement('div');
+          item.className = 'machine-detail';
+
+          const term = document.createElement('dt');
+          const description = document.createElement('dd');
+
+          term.textContent = label;
+          description.textContent = value;
+
+          item.append(term, description);
+          details.appendChild(item);
+        });
+
+        card.append(cardTop, details);
+        machineList.appendChild(card);
+      });
+    }
+
+    
+  async function loadMachines() {
+    try {
+    const result = await requestMachines();
+
+    // Aceita diferentes formatos de resposta do PHP.
+    const machineData = Array.isArray(result)
+      ? result
+      : result.machines || result.maquinas || result.data || [];
+
+    if (!Array.isArray(machineData)) {
+      throw new Error('O PHP não retornou uma lista válida de máquinas.');
+    }
+
+    // Padroniza os nomes dos campos recebidos do banco.
+    machines = machineData.map((machine) => ({
+      ...machine,
+
+      id: machine.id ?? machine.Id_Maquina,
+
+      name: machine.name ?? machine.Nm_Maquina,
+
+      machineCode: machine.machineCode ?? machine.Cd_Equipamento,
+
+      sector: machine.sector ?? machine.Setor,
+
+      nominalPowerKw:
+        machine.nominalPowerKw ?? machine.Potencia_Nominal,
+
+      estimatedConsumptionKwh:
+        machine.estimatedConsumptionKwh ??
+        machine.consumo_estimado ??
+        machine.consumoEstimado ??
+        null
+    }));
+
+    backendConnected = true;
+
+    renderMachines();
+
+    } catch (error) {
+    backendConnected = false;
+
+    machineCount.textContent = 'Banco indisponível';
+    emptyAction.hidden = true;
+
+    machineList.replaceChildren();
+
+    const errorState = document.createElement('div');
+    errorState.className = 'empty-state empty-state-error';
+
+    const title = document.createElement('h3');
+    const description = document.createElement('p');
+
+    title.textContent = 'Não foi possível carregar as máquinas';
+    description.textContent = error.message;
+
+    errorState.append(title, description);
+    machineList.appendChild(errorState);
+
+    importButton.hidden = true;
+
+    document.getElementById('migration-note').textContent =
+      'Verifique a conexão com o banco MariaDB e o arquivo PHP.';
+    }
+  }
+
+
+    function resetMachineForm() {
+      editingMachineId = null;
+
+      machineForm.reset();
+
+      formTitle.textContent = 'Novo equipamento';
+      formDescription.textContent = 'Informe os campos armazenados para a máquina.';
+
+      submitButton.innerHTML =
+        'Cadastrar máquina <span aria-hidden="true">→</span>';
+
+      cancelEditButton.hidden = true;
+
+      showFeedback('');
+    }
+
+    function startEditing(machine) {
+      editingMachineId = machine.id;
+
+      document.getElementById('machine-name').value = machine.name || '';
+      document.getElementById('machine-code').value = machine.machineCode || '';
+      document.getElementById('machine-sector').value = machine.sector || '';
+      document.getElementById('machine-power').value = machine.nominalPowerKw ?? '';
+
+      document.getElementById('machine-estimated-consumption').value =
+        machine.estimatedConsumptionKwh ?? '';
+
+      formTitle.textContent = 'Editar equipamento';
+
+      formDescription.textContent =
+        `Editando o registro #${machine.id} do banco.`;
+
+      submitButton.innerHTML =
+        'Salvar alterações <span aria-hidden="true">→</span>';
+
+      cancelEditButton.hidden = false;
+
+      showFeedback('');
+
+      document.getElementById('machine-name').focus();
+
+      machineForm.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
+    }
+
+    machineForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const payload = {
+        name: document.getElementById('machine-name').value.trim(),
+
+        machineCode: document.getElementById('machine-code').value.trim(),
+
+        sector: document.getElementById('machine-sector').value.trim(),
+
+        nominalPowerKw: Number(
+          document.getElementById('machine-power').value
+        ),
+
+        estimatedConsumptionKwh: Number(
+          document.getElementById('machine-estimated-consumption').value
+        )
+      };
+
+      const wasEditing = editingMachineId !== null;
+
+      if (wasEditing) {
+        payload.id = editingMachineId;
+      }
+
+      submitButton.disabled = true;
+
+      try {
+        const result = await requestMachines(
+          editingMachineId === null ? 'POST' : 'PUT',
+          payload
+        );
+
+        const savedName = result.machine.name;
+
+        resetMachineForm();
+
+        machineSearch.value = '';
+
+        showFeedback(
+          !wasEditing
+            ? `${savedName} foi cadastrada no banco com sucesso.`
+            : `${savedName} foi atualizada com sucesso.`
+        );
+
+        await loadMachines();
+
+      } catch (error) {
+        showFeedback(error.message, true);
+
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+
+    machineList.addEventListener('click', async (event) => {
+      const button = event.target.closest('button[data-action]');
+
+      if (!button) return;
+
+      const machine = machines.find(
+        (item) => String(item.id) === button.dataset.id
+      );
+
+      if (!machine) return;
+
+      if (button.dataset.action === 'edit') {
+        startEditing(machine);
+        return;
+      }
+
+      const confirmed = window.confirm(
+        `Excluir "${machine.name}"? A exclusão será recusada se houver medições ou otimizações vinculadas.`
+      );
+
+      if (!confirmed) return;
+
+      button.disabled = true;
+
+      try {
+        await requestMachines('DELETE', {
+          id: machine.id
+        });
+
+        if (String(editingMachineId) === String(machine.id)) {
+          resetMachineForm();
+        }
+
+        await loadMachines();
+
+        showFeedback(`${machine.name} foi excluída do banco.`);
+
+      } catch (error) {
+        button.disabled = false;
+        showFeedback(error.message, true);
+      }
+    });
+
+    importButton.addEventListener('click', async () => {
+      const existingCodes = new Set(
+        machines.map((machine) =>
+          String(machine.machineCode || '').toLocaleLowerCase('pt-BR')
+        )
+      );
+
+      const pendingImports = getLegacyMachines().filter((machine) =>
+        machine.code &&
+        !existingCodes.has(String(machine.code).toLocaleLowerCase('pt-BR'))
+      );
+
+      let importedCount = 0;
+      let skippedCount = 0;
+      let failedCount = 0;
+
+      importButton.disabled = true;
+
+      for (const legacyMachine of pendingImports) {
+        const power = Number(legacyMachine.power);
+        const sector = String(legacyMachine.sector || '').trim();
+
+        if (!sector || !Number.isInteger(power) || power <= 0) {
+          failedCount += 1;
+          continue;
+        }
+
+        try {
+          await requestMachines('POST', {
+            name: String(legacyMachine.name || '').trim(),
+
+            machineCode: String(legacyMachine.code).trim(),
+
+            sector,
+
+            nominalPowerKw: power,
+
+            estimatedConsumptionKwh: Number(
+              legacyMachine.estimatedConsumptionKwh || 0
+            )
+          });
+
+          importedCount += 1;
+
+        } catch (error) {
+          if (error.status === 409) {
+            skippedCount += 1;
+          } else {
+            failedCount += 1;
+          }
+        }
+      }
+
+      importButton.disabled = false;
+
+      await loadMachines();
+
+      showFeedback(
+        `${importedCount} importada(s), ${skippedCount} já existente(s), ${failedCount} com falha.${failedCount ? ' Os dados antigos foram mantidos neste navegador.' : ''}`,
+        failedCount > 0
+      );
+    });
+
+    cancelEditButton.addEventListener('click', resetMachineForm);
+
+    machineSearch.addEventListener('input', renderMachines);
+
+    loadMachines();
+  </script>
+</body>
+</html>

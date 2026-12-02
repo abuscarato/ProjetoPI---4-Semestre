@@ -1,0 +1,168 @@
+/* =========================================
+   PÁGINA DE SUPORTE
+========================================= */
+
+.support-page .main-container {
+    align-items: flex-start;
+    padding: clamp(1.5rem, 4vw, 3.5rem) 1.25rem;
+}
+
+.support-container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    border-radius: 20px;
+    box-shadow: 0 20px 55px rgba(15, 23, 42, 0.18);
+}
+
+/* =========================================
+   APRESENTAÇÃO
+========================================= */
+
+.support-hero {
+    text-align: center;
+    margin-bottom: 2.2rem;
+}
+
+.support-tag {
+    display: inline-block;
+    color: var(--cor-primaria, #059669);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.support-hero h1 {
+    color: #064e3b;
+    font-size: clamp(1.75rem, 3.5vw, 2.35rem);
+    letter-spacing: -0.03em;
+    margin: 0.65rem 0;
+}
+
+.support-hero p {
+    color: var(--cor-texto-suave, #475569);
+    font-size: 1rem;
+    line-height: 1.65;
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+/* =========================================
+   SEÇÕES
+========================================= */
+
+.support-section {
+    margin-top: 2.2rem;
+}
+
+.support-section h2 {
+    color: var(--cor-primaria-hover, #047857);
+    font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+    letter-spacing: -0.02em;
+    margin-bottom: 1.2rem;
+}
+
+/* =========================================
+   CARTÕES
+========================================= */
+
+.support-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.support-card {
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 12px;
+    padding: 1.35rem;
+    transition: var(--transicao, all 0.2s ease-in-out);
+}
+
+.support-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(5, 150, 105, 0.14);
+}
+
+.support-card h3 {
+    color: #065f46;
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
+
+.support-card p {
+    color: var(--cor-texto-suave, #475569);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* =========================================
+   PERGUNTAS FREQUENTES
+========================================= */
+
+.faq-item {
+    background-color: var(--cor-superficie, #ffffff);
+    border: 1px solid #d1fae5;
+    border-left: 4px solid var(--cor-primaria, #059669);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 0.95rem;
+}
+
+.faq-item h3 {
+    color: var(--cor-primaria-hover, #047857);
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.faq-item p {
+    color: var(--cor-texto-suave, #475569);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* =========================================
+   BOTÃO VOLTAR
+========================================= */
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1.5rem;
+    padding: 0.75rem 1.35rem;
+    color: var(--cor-superficie, #ffffff);
+    background-color: var(--cor-primaria, #059669);
+    border-radius: var(--radius, 8px);
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: var(--transicao, all 0.2s ease-in-out);
+}
+
+.back-button:hover {
+    background-color: var(--cor-primaria-hover, #047857);
+    transform: translateY(-1px);
+}
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
+@media (max-width: 820px) {
+    .support-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .support-container {
+        padding: 1.4rem 1.1rem;
+        border-radius: 15px;
+    }
+}

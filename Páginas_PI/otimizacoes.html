@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Otimizações | Sistema de Monitoramento</title>
+  <link rel="icon" type="image/png" href="../src/imagens/Logo.png">
+  <link rel="stylesheet" href="../estilos.css/styles.css">
+  <link rel="stylesheet" href="../estilos.css/header.css">
+  <link rel="stylesheet" href="../estilos.css/otimizacoes.css">
+  <link rel="stylesheet" href="../estilos.css/logout.css">
+
+</head>
+<body>
+  <div id="cabecalho"></div>
+
+<script>
+  fetch("cabecalho.html")
+    .then(response => response.text())
+    .then(html => {
+        document.getElementById("cabecalho").innerHTML = html;
+    })
+    .catch(error => console.error("Erro ao carregar cabeçalho:", error));
+</script>
+
+  <main class="main-container">
+    <section class="optimization-dashboard" aria-labelledby="page-title">
+      <header class="dashboard-hero">
+        <div class="hero-copy">
+          <span class="dashboard-eyebrow">Central de eficiência energética</span>
+          <h2 id="page-title">Otimizações do sistema</h2>
+          <p>Acesse medições automatizadas, análises de desempenho e relatórios detalhados em uma única plataforma, garantindo maior controle e praticidade na gestão do consumo energético.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <span class="hero-art-glow"></span>
+          <span class="hero-bolt">ϟ</span>
+          <span class="hero-art-caption">Energia<br>inteligente</span>
+        </div>
+      </header>
+
+      <div class="dashboard-section-heading">
+        <div>
+          <span class="section-eyebrow">Painel de controle</span>
+          <h3>O que você deseja fazer?</h3>
+        </div>
+        <span class="dashboard-hint">4 áreas disponíveis</span>
+      </div>
+
+      <div class="cards-grid">
+        <article class="opt-card card-measurements">
+          <div class="card-topline">
+            <span class="card-icon" aria-hidden="true">⌁</span>
+            <span class="card-category">Monitoramento</span>
+          </div>
+          <div class="card-content">
+            <h3>Medições das máquinas</h3>
+            <p>Acompanhe automaticamente as medições de consumo energético, os índices de eficiência e o tempo de operação das máquinas, com atualização contínua dos indicadores de desempenho.</p>
+          </div>
+          <a class="opt-button" href="medicoes_maquinas.html">Acessar medições <span aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="opt-card card-optimizations">
+          <div class="card-topline">
+            <span class="card-icon" aria-hidden="true">✳</span>
+            <span class="card-category">Análises</span>
+          </div>
+          <div class="card-content">
+            <h3>Análise de consumo</h3>
+            <p>Acompanhe o consumo de energia das máquinas, visualize indicadores de desempenho e eficiência energética e analise os dados por diferentes períodos para identificar padrões de consumo e oportunidades de redução de custos.</p>
+          </div>
+          <a class="opt-button" href="analise_consumo.html">Ver Gráfico <span aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="opt-card card-register">
+          <div class="card-topline">
+            <span class="card-icon" aria-hidden="true">＋</span>
+            <span class="card-category">Equipamentos</span>
+          </div>
+          <div class="card-content">
+            <h3>Cadastrar máquina</h3>
+            <p>Cadastre máquinas e equipamentos para centralizar suas informações e acompanhar indicadores de desempenho e consumo energético.</p>
+          </div>
+          <a class="opt-button" href="cadastrar_maquinas.html">Gerenciar máquinas <span aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="opt-card card-reports">
+          <div class="card-topline">
+            <span class="card-icon" aria-hidden="true">▤</span>
+            <span class="card-category">Relatórios</span>
+          </div>
+          <div class="card-content">
+            <h3>Relatórios</h3>
+            <p>Visualize relatórios detalhados com indicadores de desempenho e consumo energético, permitindo acompanhar resultados e comparar dados entre diferentes períodos.</p>
+          </div>
+          <nav class="report-links" aria-label="Relatórios por período">
+            <a href="relatorios.html?report=daily">Acessar relatório<span aria-hidden="true">↗</span></a>
+          </nav>
+        </article>
+      </div>
+
+      <footer class="dashboard-footer">
+        <span><span class="footer-status-dot" aria-hidden="true"></span> Painel de gestão energética</span>
+       <a href="../backend/logout.php" class="btn-sair">
+    <span>Sair do painel</span>
+    <span class="btn-sair-icon">↗</span></a>
+      </footer>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <h3>Sistema Inteligente de Eficiência Energética Com Previsão e Recomendação Automática</h3>
+    <p>&copy; 2026 Equipe Worf. Todos os direitos reservados.</p>
+  </footer>
+</body>
+</html>

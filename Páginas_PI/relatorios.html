@@ -1,0 +1,627 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Relatórios</title>
+
+    <link rel="icon" type="image/png" href="../src/imagens/Logo.png">
+    <link rel="stylesheet" href="../estilos.css/styles.css">
+    <link rel="stylesheet" href="../estilos.css/header.css">
+    <link rel="stylesheet" href="../estilos.css/relatorios.css">
+</head>
+
+<body>
+
+    <div id="cabecalho"></div>
+
+    <script>
+        fetch("cabecalho.html")
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById("cabecalho").innerHTML = html;
+            })
+            .catch(error => console.error("Erro ao carregar cabeçalho:", error));
+    </script>
+
+    <main class="main-container">
+
+        <section class="reports-page" aria-labelledby="page-title">
+
+            <div class="reports-heading">
+                <div>
+                    <span class="content-kicker">
+                        Acompanhamento energético
+                    </span>
+
+                    <h2 id="page-title">Relatórios de consumo</h2>
+
+                    <p>
+                        Compare o consumo e o desempenho dos equipamentos por período.
+                    </p>
+                </div>
+
+                <div class="reports-heading-mark" aria-hidden="true">▤</div>
+            </div>
+
+            <!-- FILTROS DE PERÍODO -->
+
+            <section class="report-period-panel" aria-label="Seleção do período">
+
+                <div class="period-panel-heading">
+                    <div>
+                        <span class="section-eyebrow">Visualização</span>
+                        <h3>Selecione um período</h3>
+                    </div>
+
+                    <span class="period-tag" id="period-tag">Diário</span>
+                </div>
+
+                <!-- FILTRO DE EQUIPAMENTO -->
+
+                <div class="report-equipment-filter">
+                    <label for="equipment-filter">Filtrar por equipamento</label>
+
+                    <select id="equipment-filter">
+                        <option value="">Todos os equipamentos</option>
+                    </select>
+                </div>
+
+                <div class="report-tabs" role="tablist"
+                     aria-label="Período do relatório">
+
+                    <button class="report-tab active"
+                            type="button"
+                            role="tab"
+                            aria-selected="true"
+                            data-report="daily">
+
+                        <span class="tab-icon" aria-hidden="true">◷</span>
+                        <span>Diário</span>
+                        <small>Hoje</small>
+                    </button>
+
+                    <button class="report-tab"
+                            type="button"
+                            role="tab"
+                            aria-selected="false"
+                            data-report="weekly">
+
+                        <span class="tab-icon" aria-hidden="true">▦</span>
+                        <span>Semanal</span>
+                        <small>Últimos 7 dias</small>
+                    </button>
+
+                    <button class="report-tab"
+                            type="button"
+                            role="tab"
+                            aria-selected="false"
+                            data-report="monthly">
+
+                        <span class="tab-icon" aria-hidden="true">▣</span>
+                        <span>Mensal</span>
+                        <small>Últimos 30 dias</small>
+                    </button>
+
+                    <button class="report-tab"
+                            type="button"
+                            role="tab"
+                            aria-selected="false"
+                            data-report="quarterly">
+
+                        <span class="tab-icon" aria-hidden="true">▤</span>
+                        <span>3 meses</span>
+                        <small>Últimos 3 meses</small>
+                    </button>
+
+                    <button class="report-tab"
+                            type="button"
+                            role="tab"
+                            aria-selected="false"
+                            data-report="semiannual">
+
+                        <span class="tab-icon" aria-hidden="true">▥</span>
+                        <span>6 meses</span>
+                        <small>Últimos 6 meses</small>
+                    </button>
+
+                    <button class="report-tab"
+                            type="button"
+                            role="tab"
+                            aria-selected="false"
+                            data-report="annual">
+
+                        <span class="tab-icon" aria-hidden="true">▧</span>
+                        <span>1 ano</span>
+                        <small>Últimos 12 meses</small>
+                    </button>
+
+                </div>
+
+                <p class="report-period" id="report-period">
+                    Resumo do dia
+                </p>
+
+            </section>
+
+            <!-- INDICADORES DO RELATÓRIO -->
+
+            <section class="report-data" aria-label="Resumo do relatório">
+
+                <p class="report-feedback"
+                   id="report-feedback"
+                   role="status"
+                   aria-live="polite"
+                   aria-busy="false">
+                </p>
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-eyebrow">Visão geral</span>
+                        <h3>Indicadores do período</h3>
+                    </div>
+
+                    <span class="equipment-count" id="equipment-count">
+                        0 equipamentos
+                    </span>
+                </div>
+
+                <div class="report-summary" aria-live="polite">
+
+                    <article class="summary-item summary-consumption">
+                        <span class="summary-icon" aria-hidden="true">↗</span>
+                        <span class="summary-label">Consumo total</span>
+                        <strong id="total-consumption">-</strong>
+                    </article>
+
+                    <article class="summary-item summary-efficiency">
+                        <span class="summary-icon" aria-hidden="true">◉</span>
+                        <span class="summary-label">Eficiência média</span>
+                        <strong id="average-efficiency">-</strong>
+                    </article>
+
+                    <article class="summary-item summary-hours">
+                        <span class="summary-icon" aria-hidden="true">◷</span>
+                        <span class="summary-label">Horas em operação</span>
+                        <strong id="active-hours">-</strong>
+                    </article>
+
+                    <article class="summary-item summary-power">
+                        <span class="summary-icon" aria-hidden="true">ϟ</span>
+                        <span class="summary-label">Maior potência</span>
+                        <strong id="peak-power">-</strong>
+                    </article>
+
+                </div>
+
+                <!-- TABELA DE EQUIPAMENTOS -->
+
+                <div class="table-heading">
+                    <div>
+                        <span class="section-eyebrow">Detalhamento</span>
+                        <h3>Desempenho por equipamento</h3>
+                    </div>
+
+                    <span class="table-hint">
+                        Role horizontalmente para ver todos os dados
+                    </span>
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table class="report-table">
+
+                        <caption class="visually-hidden">
+                            Consumo e desempenho dos equipamentos no período selecionado
+                        </caption>
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Equipamento</th>
+                                <th scope="col">Potência</th>
+                                <th scope="col">Watts médios</th>
+                                <th scope="col">Consumo</th>
+                                <th scope="col">Dias de uso</th>
+                                <th scope="col">Eficiência</th>
+                                <th scope="col">Tempo ativo</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="report-rows"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <div class="reports-footer">
+                <a class="back-link" href="otimizacoes.html">
+                    <span aria-hidden="true">←</span>
+                    Voltar para otimizações
+                </a>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="app-footer">
+
+        <h3>
+            Sistema Inteligente de Eficiência Energética
+            Com Previsão e Recomendação Automática
+        </h3>
+
+        <p>
+            &copy; 2026 Equipe Worf. Todos os direitos reservados.
+        </p>
+
+    </footer>
+
+    <script>
+
+        // CAMINHO DA API DE RELATÓRIOS
+        const REPORTS_API_URL = '../backend/relatorios.php';
+
+        // PERÍODOS DISPONÍVEIS
+        const reportTypes = {
+            daily: 'Diário',
+            weekly: 'Semanal',
+            monthly: 'Mensal',
+            quarterly: 'Últimos 3 meses',
+            semiannual: 'Últimos 6 meses',
+            annual: 'Último 1 ano'
+        };
+
+        // ELEMENTOS HTML
+        const reportTabs = document.querySelectorAll('.report-tab');
+        const reportRows = document.getElementById('report-rows');
+        const reportFeedback = document.getElementById('report-feedback');
+        const equipmentFilter = document.getElementById('equipment-filter');
+
+        let activeReportRequest = 0;
+        let activeReportType = 'daily';
+
+        // FORMATAR NÚMEROS
+        function formatNumber(value, digits = 2) {
+            const number = Number(value);
+
+            return Number.isFinite(number)
+                ? number.toLocaleString('pt-BR', {
+                    maximumFractionDigits: digits
+                })
+                : '—';
+        }
+
+        // FORMATAR DATAS
+        function formatDate(dateString) {
+            if (!dateString) return 'Data não informada';
+
+            const [year, month, day] = dateString.split('-').map(Number);
+
+            return new Date(Date.UTC(year, month - 1, day))
+                .toLocaleDateString('pt-BR', {
+                    timeZone: 'UTC'
+                });
+        }
+
+        // CARREGAR EQUIPAMENTOS NO FILTRO
+        async function loadEquipmentFilter() {
+            try {
+                const response = await fetch(
+                    `${REPORTS_API_URL}?machines=1`,
+                    {
+                        method: 'GET',
+                        cache: 'no-store',
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || data.success === false) {
+                    throw new Error(
+                        data.message || 'Não foi possível carregar os equipamentos.'
+                    );
+                }
+
+                if (!Array.isArray(data.machines)) {
+                    throw new Error('A resposta do PHP não contém a lista de equipamentos.');
+                }
+
+                equipmentFilter.replaceChildren();
+
+                const allOption = document.createElement('option');
+                allOption.value = '';
+                allOption.textContent = 'Todos os equipamentos';
+
+                equipmentFilter.appendChild(allOption);
+
+                data.machines.forEach(machine => {
+                    const option = document.createElement('option');
+
+                    option.value = machine.id;
+
+                    const code = machine.machineCode
+                        ? `${machine.machineCode} - `
+                        : '';
+
+                    option.textContent = `${code}${machine.name}`;
+
+                    equipmentFilter.appendChild(option);
+                });
+
+            } catch (error) {
+                console.error('Erro ao carregar equipamentos:', error);
+
+                equipmentFilter.replaceChildren();
+
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = 'Não foi possível carregar os equipamentos';
+
+                equipmentFilter.appendChild(option);
+            }
+        }
+
+        // ATUALIZAR FILTRO VISUAL
+        function updateActiveTab(reportType) {
+            reportTabs.forEach(tab => {
+                const isActive = tab.dataset.report === reportType;
+
+                tab.classList.toggle('active', isActive);
+                tab.setAttribute('aria-selected', String(isActive));
+            });
+
+            document.getElementById('period-tag').textContent =
+                reportTypes[reportType];
+        }
+
+        // EXIBIR CARREGAMENTO
+        function showLoading(reportType) {
+            updateActiveTab(reportType);
+
+            document.getElementById('report-period').textContent =
+                `Carregando dados ${reportTypes[reportType].toLowerCase()}...`;
+
+            document.getElementById('total-consumption').textContent = '—';
+            document.getElementById('average-efficiency').textContent = '—';
+            document.getElementById('active-hours').textContent = '—';
+            document.getElementById('peak-power').textContent = '—';
+
+            document.getElementById('equipment-count').textContent =
+                'Carregando...';
+
+            reportRows.replaceChildren();
+
+            reportFeedback.textContent = 'Consultando banco de dados...';
+            reportFeedback.className = 'report-feedback is-loading';
+            reportFeedback.setAttribute('aria-busy', 'true');
+        }
+
+        // RENDERIZAR RELATÓRIO
+        function renderReport(report) {
+            const machines = Array.isArray(report.machines)
+                ? report.machines
+                : [];
+
+            const hasReadings = machines.some(
+                machine => Number(machine.readingsCount) > 0
+            );
+
+            const dateRange = report.startDate === report.endDate
+                ? `Dados de ${formatDate(report.startDate)}`
+                : `Período de ${formatDate(report.startDate)} a ${formatDate(report.endDate)}`;
+
+            document.getElementById('report-period').textContent = dateRange;
+
+            // INDICADORES
+            document.getElementById('total-consumption').textContent =
+                `${formatNumber(report.totalConsumptionKwh)} kWh`;
+
+            document.getElementById('average-efficiency').textContent =
+                report.averageEfficiencyPercent == null
+                    ? 'Sem dados'
+                    : `${formatNumber(report.averageEfficiencyPercent)}%`;
+
+            document.getElementById('active-hours').textContent =
+                hasReadings
+                    ? `${formatNumber(report.activeHours)} h`
+                    : 'Sem dados';
+
+            document.getElementById('peak-power').textContent =
+                report.peakPowerKw == null
+                    ? 'Não informada'
+                    : `${formatNumber(report.peakPowerKw)} kW`;
+
+            document.getElementById('equipment-count').textContent =
+                `${machines.length} ${machines.length === 1 ? 'equipamento' : 'equipamentos'}`;
+
+            // LIMPAR TABELA
+            reportRows.replaceChildren();
+
+            if (machines.length === 0) {
+                const emptyRow = document.createElement('tr');
+                emptyRow.className = 'empty-row';
+
+                const emptyCell = document.createElement('td');
+                emptyCell.colSpan = 7;
+                emptyCell.textContent =
+                    'Nenhum equipamento encontrado.';
+
+                emptyRow.appendChild(emptyCell);
+                reportRows.appendChild(emptyRow);
+
+            } else {
+                machines.forEach(machine => {
+                    const power = machine.nominalPowerKw == null
+                        ? null
+                        : Number(machine.nominalPowerKw);
+
+                    const consumption = Number(machine.consumptionKwh) || 0;
+
+                    const efficiency = machine.efficiencyPercent == null
+                        ? 'Sem dados'
+                        : `${formatNumber(machine.efficiencyPercent)}%`;
+
+                    const activeHours = machine.activeHours == null
+                        ? 'Sem dados'
+                        : `${formatNumber(machine.activeHours)} h`;
+
+                    const daysInUse = Number(machine.daysInUse) || 0;
+
+                    const rowData = [
+                        machine.name || 'Sem identificação',
+                        power == null ? 'Não informada' : `${formatNumber(power)} kW`,
+                        power == null ? 'Não informada' : `${formatNumber(power * 1000, 0)} W`,
+                        `${formatNumber(consumption)} kWh`,
+                        `${daysInUse} ${daysInUse === 1 ? 'dia' : 'dias'}`,
+                        efficiency,
+                        activeHours
+                    ];
+
+                    const tableRow = document.createElement('tr');
+
+                    rowData.forEach((value, index) => {
+                        const cell = document.createElement('td');
+                        cell.textContent = value;
+
+                        if (index === 0) {
+                            cell.className = 'equipment-name';
+                        }
+
+                        tableRow.appendChild(cell);
+                    });
+
+                    reportRows.appendChild(tableRow);
+                });
+            }
+
+            // MENSAGEM DE RETORNO
+            reportFeedback.textContent = hasReadings
+                ? 'Valores calculados a partir das medições registradas no banco.'
+                : 'Ainda não há medições registradas neste período.';
+
+            reportFeedback.className = hasReadings
+                ? 'report-feedback is-success'
+                : 'report-feedback is-empty';
+
+            reportFeedback.setAttribute('aria-busy', 'false');
+        }
+
+        // CONSULTAR RELATÓRIO NO PHP
+        async function showReport(reportType = 'daily') {
+            if (!reportTypes[reportType]) {
+                reportType = 'daily';
+            }
+
+            activeReportType = reportType;
+
+            const requestId = ++activeReportRequest;
+
+            showLoading(reportType);
+
+            try {
+                const selectedMachine = equipmentFilter.value;
+
+                const url = new URL(
+                    REPORTS_API_URL,
+                    window.location.href
+                );
+
+                url.searchParams.set('report', reportType);
+
+                if (selectedMachine) {
+                    url.searchParams.set('machineId', selectedMachine);
+                }
+
+                const response = await fetch(url.toString(), {
+                    method: 'GET',
+                    cache: 'no-store',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const responseText = await response.text();
+
+                let report;
+
+                try {
+                    report = JSON.parse(responseText);
+                } catch (error) {
+                    console.error('Resposta recebida do PHP:', responseText);
+
+                    throw new Error(
+                        'O PHP retornou uma resposta inválida. Verifique o arquivo relatorios.php.'
+                    );
+                }
+
+                if (requestId !== activeReportRequest) {
+                    return;
+                }
+
+                if (!response.ok || report.success === false) {
+                    throw new Error(
+                        report.message || 'Não foi possível consultar o relatório.'
+                    );
+                }
+
+                renderReport(report);
+
+            } catch (error) {
+                if (requestId !== activeReportRequest) {
+                    return;
+                }
+
+                console.error('Erro ao carregar relatório:', error);
+
+                reportFeedback.textContent = error.message;
+                reportFeedback.className = 'report-feedback is-error';
+                reportFeedback.setAttribute('aria-busy', 'false');
+
+                document.getElementById('equipment-count').textContent =
+                    'Erro ao carregar';
+
+                document.getElementById('report-period').textContent =
+                    'Não foi possível carregar os dados.';
+            }
+        }
+
+        // IDENTIFICAR PERÍODO INICIAL
+        const params = new URLSearchParams(window.location.search);
+        const requestedReport = params.get('report');
+
+        const initialReport = reportTypes[requestedReport]
+            ? requestedReport
+            : 'daily';
+
+        // EVENTOS DOS FILTROS DE PERÍODO
+        reportTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                showReport(tab.dataset.report);
+            });
+        });
+
+        // EVENTO DO FILTRO DE EQUIPAMENTO
+        equipmentFilter.addEventListener('change', () => {
+            showReport(activeReportType);
+        });
+
+        // INICIALIZAR A PÁGINA
+        async function initializeReports() {
+            await loadEquipmentFilter();
+            showReport(initialReport);
+        }
+
+        initializeReports();
+
+    </script>
+
+</body>
+</html>

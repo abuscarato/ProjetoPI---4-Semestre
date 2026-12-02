@@ -1,0 +1,50 @@
+
+/* Botão sair do painel */
+.btn-sair {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 10px 18px;
+
+    background-color: #ffffff;
+    color: #475569;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+/* Ícone */
+.btn-sair-icon {
+    font-size: 16px;
+    transition: transform 0.25s ease;
+}
+
+/* Efeito ao passar o mouse */
+.btn-sair:hover {
+    background-color: #fff1f0;
+    color: #dc2626;
+    border-color: #fecaca;
+
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.10);
+}
+
+/* Animação do ícone */
+.btn-sair:hover .btn-sair-icon {
+    transform: translate(2px, -2px);
+}
+
+/* Acessibilidade */
+.btn-sair:focus-visible {
+    outline: 3px solid rgba(59, 130, 246, 0.35);
+    outline-offset: 3px;
+}

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#087a55">
+  <title>Análise de Consumo | Sistema de Monitoramento</title>
+
+  <link rel="icon" type="image/png" href="../src/imagens/Logo.png">
+  <link rel="stylesheet" href="../estilos.css/styles.css">
+  <link rel="stylesheet" href="../estilos.css/header.css">
+  <link rel="stylesheet" href="../estilos.css/analise_consumo.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="../js/analise_consumo.js" defer></script>
+</head>
+<body>
+  <div id="cabecalho"></div>
+
+<script>
+  fetch("cabecalho.html")
+    .then(response => response.text())
+    .then(html => {
+        document.getElementById("cabecalho").innerHTML = html;
+    })
+    .catch(error => console.error("Erro ao carregar cabeçalho:", error));
+</script>
+
+  <main class="main-container">
+    <section class="optimization-page" aria-labelledby="page-title">
+
+      <header class="optimization-hero">
+        <div class="hero-copy">
+          <span class="content-kicker">
+            <span class="kicker-mark" aria-hidden="true">●</span>
+            Eficiência operacional
+          </span>
+
+          <h2 id="page-title">Análise de Consumo</h2>
+
+          <p>
+            Monitore o consumo energético dos equipamentos, analise a relação entre os valores reais e estimados 
+            e identifique possíveis desvios nos padrões de consumo, proporcionando maior precisão no controle e 
+            na gestão da eficiência energética.
+          </p>
+        </div>
+
+        <div class="hero-symbol" aria-hidden="true">
+          <span>ϟ</span>
+          <small>ENERGIA</small>
+        </div>
+
+        <div class="hero-decoration hero-decoration-one" aria-hidden="true"></div>
+        <div class="hero-decoration hero-decoration-two" aria-hidden="true"></div>
+      </header>
+
+      <section class="analysis-content">
+
+        <section class="machine-selection" aria-labelledby="machine-selection-title">
+          <div class="selection-copy">
+            <span class="section-kicker">Equipamento</span>
+            <h3 id="machine-selection-title">Selecione uma máquina</h3>
+            <p>
+              Escolha o equipamento para consultar seus indicadores e histórico energético.
+            </p>
+          </div>
+
+          <div class="select-wrapper">
+            <label for="machineSelect">Máquina</label>
+
+            <div class="select-control">
+              <span class="select-icon" aria-hidden="true">▦</span>
+
+              <select id="machineSelect">
+                <option value="">Carregando máquinas...</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <div id="loadingMessage" class="message-box" role="status" aria-live="polite">
+          <span class="message-symbol" aria-hidden="true">↻</span>
+          Carregando informações...
+        </div>
+
+        <div id="errorMessage" class="message-box error-message" role="alert" hidden></div>
+
+        <section id="analysisArea" hidden>
+
+          <section class="machine-information" aria-label="Informações do equipamento">
+
+            <div class="machine-identity">
+              <span class="machine-icon" aria-hidden="true">▦</span>
+
+              <div>
+                <span class="section-kicker">Equipamento selecionado</span>
+                <h3 id="machineName">-</h3>
+                <p id="machineDetails">-</p>
+              </div>
+            </div>
+
+            <div class="estimated-indicator">
+              <span>Consumo estimado</span>
+              <strong id="estimatedValue">0,00 kWh</strong>
+              <small>Referência cadastrada</small>
+            </div>
+
+          </section>
+
+          <section class="summary-section" aria-label="Resumo do consumo">
+
+            <div class="section-heading compact-heading">
+              <div>
+                <span class="section-kicker">Visão geral</span>
+                <h3>Indicadores do equipamento</h3>
+              </div>
+            </div>
+
+            <div class="summary-grid">
+
+              <article class="summary-card consumption-card">
+                <span class="summary-icon" aria-hidden="true">ϟ</span>
+                <span class="summary-label">Consumo real total</span>
+                <strong id="totalConsumption">0,00 kWh</strong>
+                <small>Somatório das medições exibidas</small>
+              </article>
+
+              <article class="summary-card average-card">
+                <span class="summary-icon" aria-hidden="true">⌁</span>
+                <span class="summary-label">Média por medição</span>
+                <strong id="averageConsumption">0,00 kWh</strong>
+                <small>Consumo médio registrado</small>
+              </article>
+
+              <article class="summary-card readings-card">
+                <span class="summary-icon" aria-hidden="true">▤</span>
+                <span class="summary-label">Total de medições</span>
+                <strong id="readingsCount">0</strong>
+                <small>Registros encontrados</small>
+              </article>
+
+              <article class="summary-card status-summary">
+                <span class="summary-icon" aria-hidden="true">✓</span>
+                <span class="summary-label">Última classificação</span>
+                <strong id="latestStatus">Sem dados</strong>
+                <small id="latestDate">Aguardando medição</small>
+              </article>
+
+            </div>
+          </section>
+
+          <section class="chart-section">
+
+            <div class="section-heading">
+              <div>
+                <span class="section-kicker">Histórico energético</span>
+                <h3>Consumo real x estimado</h3>
+                <p>
+                  Compare a evolução das medições com o consumo previsto para o equipamento.
+                </p>
+              </div>
+
+              <span class="section-tag">Análise comparativa</span>
+            </div>
+
+            <div class="chart-legend" aria-label="Legenda do gráfico">
+              <span><i class="legend-dot real-dot"></i> Consumo real</span>
+              <span><i class="legend-dot estimated-dot"></i> Consumo estimado</span>
+              <span><i class="legend-dot limit-dot"></i> Limite de 110%</span>
+            </div>
+
+            <div class="chart-container">
+              <canvas
+                id="consumptionChart"
+                role="img"
+                aria-label="Gráfico comparativo do consumo real, estimado e limite de 110 por cento">
+              </canvas>
+            </div>
+
+          </section>
+
+          <section class="history-section">
+
+            <div class="section-heading">
+              <div>
+                <span class="section-kicker">Acompanhamento</span>
+                <h3>Histórico de medições</h3>
+                <p>
+                  Consulte os valores registrados e a classificação individual de cada medição.
+                </p>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="history-table">
+                <thead>
+                <tr>
+                  <th>Data da medição</th>
+                  <th>Consumo real</th>
+                  <th>Consumo estimado</th>
+                  <th>Variação</th>
+                  <th>Índice comparativo (%)</th>
+                  <th>Classificação</th>
+              </tr>
+              </thead>
+
+                <tbody id="historyTableBody">
+                  <tr>
+                    <td colspan="5">Nenhuma medição encontrada.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </section>
+
+          <section class="classification-guide">
+
+            <div class="section-heading">
+              <div>
+                <span class="section-kicker">Critérios de análise</span>
+                <h3>Como interpretar os resultados</h3>
+                <p>
+                  As classificações permitem avaliar o comportamento do consumo energético em relação aos valores estimados, 
+                  facilitando a identificação de desvios e a análise dos indicadores de desempenho.
+                </p>
+              </div>
+            </div>
+
+            <div class="classification-grid">
+
+              <article class="classification-card below-card">
+                <span class="status-indicator below-status">Abaixo do estimado</span>
+                <p>Consumo inferior a 90% do valor estimado.</p>
+              </article>
+
+              <article class="classification-card average-card">
+                <span class="status-indicator average-status">Na média</span>
+                <p>Consumo entre 90% e 110% do valor estimado.</p>
+              </article>
+
+              <article class="classification-card high-card">
+                <span class="status-indicator high-status">Consumo elevado</span>
+                <p>Consumo superior a 110% do valor estimado.</p>
+              </article>
+
+            </div>
+          </section>
+
+        </section>
+      </section>
+
+      <footer class="optimization-footer">
+        <p>
+          A análise considera o consumo estimado cadastrado para cada equipamento
+          e os registros de medição disponíveis no sistema.
+        </p>
+
+        <a class="back-link" href="otimizacoes.html">
+          <span aria-hidden="true">←</span> Voltar ao painel
+        </a>
+      </footer>
+
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <h3>
+      Sistema Inteligente de Eficiência Energética Com Previsão e Recomendação Automática
+    </h3>
+    <p>&copy; 2026 Equipe Worf. Todos os direitos reservados.</p>
+  </footer>
+</body>
+</html>

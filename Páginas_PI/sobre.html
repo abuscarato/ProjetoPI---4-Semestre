@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobre o Projeto | Sistema de Monitoramento</title>
+
+    <link rel="icon" type="image/png" href="../src/imagens/Logo.png">
+    <link rel="stylesheet" href="../estilos.css/styles.css">
+    <link rel="stylesheet" href="../estilos.css/header.css">
+    <link rel="stylesheet" href="../estilos.css/sobre.css">
+</head>
+<body>
+
+    <div id="cabecalho"></div>
+
+<script>
+    fetch("cabecalho.html")
+    .then(response => response.text())
+    .then(html => {
+        document.getElementById("cabecalho").innerHTML = html;
+    })
+    .catch(error => console.error("Erro ao carregar cabeçalho:", error));
+</script>
+
+    <main class="about-container">
+
+        <section class="about-hero">
+            <span class="about-tag">CONHEÇA NOSSO PROJETO</span>
+
+            <h1>Sobre o Sistema de Monitoramento</h1>
+
+            <p>
+                Uma solução desenvolvida para monitorar o consumo de energia elétrica de máquinas e equipamentos, 
+                proporcionando medições automatizadas, análises de desempenho e relatórios detalhados para aprimorar 
+                a gestão e o controle da eficiência energética.
+            </p>
+        </section>
+
+        <section class="about-section">
+            <h2>Quem somos</h2>
+            <p>
+                Somos uma equipe dedicada ao desenvolvimento de soluções tecnológicas voltadas ao monitoramento, 
+                à análise e à gestão do consumo energético industrial, proporcionando maior controle operacional, 
+                precisão nas medições e eficiência na utilização de recursos energéticos.
+            </p>
+        </section>
+
+        <section class="about-section">
+            <h2>Nosso objetivo</h2>
+            <p>
+                Nosso objetivo é disponibilizar uma solução tecnológica que possibilite o registro e o monitoramento automatizado 
+                das medições de consumo energético das máquinas, além da visualização de indicadores de desempenho e da geração 
+                de relatórios detalhados, fornecendo informações precisas para apoiar a tomada de decisões estratégicas e aprimorar a gestão energética.
+            </p>
+        </section>
+
+        <section class="about-section">
+            <h2>O que o sistema oferece?</h2>
+
+            <div class="about-cards">
+                <article class="about-card">
+                    <h3>Monitoramento</h3>
+                    <p>
+                        Acompanhamento do consumo energético dos equipamentos.
+                    </p>
+                </article>
+
+                <article class="about-card">
+                    <h3>Análise de consumo</h3>
+                    <p>
+                        Comparação entre o consumo estimado e o consumo registrado.
+                    </p>
+                </article>
+
+                <article class="about-card">
+                    <h3>Relatórios</h3>
+                    <p>
+                        Visualização de indicadores em diferentes períodos.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="about-section about-mission">
+            <h2>Nosso propósito</h2>
+            <p>
+                Promover o uso consciente da energia elétrica por meio de soluções tecnológicas que aprimorem o monitoramento 
+                e a gestão dos recursos energéticos, contribuindo para a eficiência operacional, a redução de desperdícios 
+                e a minimização de custos associados ao consumo das máquinas e equipamentos.
+            </p>
+        </section>
+
+        <a href="otimizacoes.html" class="back-button">
+            Voltar ao sistema
+        </a>
+
+    </main>
+
+</body>
+</html>

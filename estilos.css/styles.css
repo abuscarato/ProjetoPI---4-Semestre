@@ -1,0 +1,192 @@
+/* ==========================================================================
+   1. VARIÁVEIS GLOBAIS & RESET (CSS VARIABLES)
+   ========================================================================== */
+:root {
+  /* Cores Principais (Tema Energia / Sustentabilidade) */
+  --cor-primaria: #059669;
+  --cor-primaria-hover: #047857;
+  --cor-fundo: #f0fdf4;
+  --cor-superficie: #ffffff;
+  --cor-texto-forte: #0f172a;
+  --cor-texto-suave: #475569;
+  --cor-borda: #cbd5e1;
+  
+  /* Tipografia */
+  --fonte-base: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  
+  /* Espaçamentos e Bordas */
+  --radius: 8px;
+  --transicao: all 0.2s ease-in-out;
+}
+
+/* Reset Básico de Box Model e Margens */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--fonte-base);
+  background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)),
+    url('../src/imagens/plano%20de%20fundo');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: var(--cor-texto-forte);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ==========================================================================
+   2. ESTRUTURA MAIN E CARD DE LOGIN (FLEXBOX)
+   ========================================================================== */
+.main-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem 1rem;
+}
+
+.login-section {
+  width: 100%;
+  max-width: 420px;
+}
+
+.login-card {
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.card-header {
+  text-align: left;
+  margin-bottom: 0.5rem;
+}
+
+.card-header h2 {
+  font-size: clamp(2rem, 3vw, 3rem);
+  color: #ffffff;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.card-header p {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* ==========================================================================
+   3. FORMULÁRIO E INPUTS
+   ========================================================================== */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.input-group label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.input-group input {
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: var(--transicao);
+}
+
+.input-group input::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: var(--cor-primaria);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+}
+
+.btn-submit {
+  background-color: rgba(5, 150, 105, 0.9);
+  color: var(--cor-superficie);
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.875rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transicao);
+}
+
+.btn-submit:hover {
+  background-color: var(--cor-primaria-hover);
+}
+
+/* ==========================================================================
+   3. FORMULÁRIO E INPUTS (Trecho do Rodapé do Card)
+   ========================================================================== */
+
+.card-footer {
+  text-align: center;
+}
+
+/* Estilização do link externo/nova aba */
+.link-blank {
+  color: #ffffff;
+  font-size: 0.875rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  transition: var(--transicao);
+}
+
+.link-blank:hover {
+  text-decoration: underline;
+  color: #e2e8f0;
+}
+
+/* ==========================================================================
+   4. RODAPÉ GLOBAL
+   ========================================================================== */
+.app-footer {
+  background-color: var(--cor-superficie);
+  border-top: 1px solid var(--cor-borda);
+  padding: 1rem;
+  text-align: center;
+}
+
+.app-footer h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--cor-texto-forte);
+}
+
+.app-footer p {
+  font-size: 0.75rem;
+  color: var(--cor-texto-suave);
+  margin-top: 0.25rem;
+}
